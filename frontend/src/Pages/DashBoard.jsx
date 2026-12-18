@@ -1,16 +1,13 @@
 import { useEffect, useState } from "react";
 import Layout from "../components/Layout";
 import SummaryCards from "../components/SummaryCards";
+import NeedAttention from "../components/NeedAttention";
 
 function DashBoard() {
-
   const [workItems, setWorkItems] = useState([]);
   const [people, setPeople] = useState([]);
   const [clients, setClients] = useState([]);
-
   const [today, setToday] = useState("");
-  //  console.log("the date of today is :",today)
-
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
@@ -31,7 +28,6 @@ function DashBoard() {
 
         setWorkItems(workData.items);
         setToday(workData.today);
-
         setPeople(peopleData.people);
         setClients(peopleData.clients);
       } catch (error) {
@@ -43,60 +39,61 @@ function DashBoard() {
     fetchData();
   }, []);
 
-  const totalJobs = workItems.length;
-
-  const completedJobs = workItems.filter(
-    (item) => item.status === "done",
-  ).length;
-
-  const overdueJobs = workItems.filter(
+  
+  const overdueItems = workItems.filter(
     (item) => item.status !== "done" && item.due < today,
-  ).length;
+  );
+
+  const blockedItems = workItems.filter(
+    (item) => item.status === "blocked" && item.due >= today,
+  );
+
+  const urgentItems = workItems.filter(
+    (item) =>
+      item.priority === "urgent" &&
+      item.status !== "done" &&
+      item.status !== "blocked" &&
+      item.due >= today,
+  );
+
+  const attentionItems = [...overdueItems, ...blockedItems, ...urgentItems];
+
+  const totalJobs = workItems.length;
+  const overdueJobs = overdueItems.length;
 
   const blockedJobs = workItems.filter(
     (item) => item.status === "blocked",
   ).length;
 
-  const dueTodayJobs = workItems.filter(
-    (item) => item.status !== "done" && item.due === today,
-  ).length;
-
   const dueSoonJobs = workItems.filter((item) => {
-    const daysLeft = (new Date(item.due) - new Date(today)) / 86400000;
+    const daysLeft = (new Date(item.due) - new Date(today)) / (1000 * 60 * 60 * 24);
     return item.status !== "done" && daysLeft > 0 && daysLeft <= 7;
   }).length;
 
-  const urgentJobs = workItems.filter(
-    (item) => item.priority === "urgent" && item.status !== "done",
+  const inProgressJobs = workItems.filter(
+    (item) => item.status === "in_progress",
   ).length;
 
-  const inProgressJobs = workItems.filter(
-  (item) => item.status === "in_progress",
-).length
-
-  if (loading) {
-    return <h1>Loading dashboard data...</h1>;
-  }
-
-  if (error) {
-    return <h1>{error}</h1>;
-  }
+  if (loading) return <h1>Loading dashboard data...</h1>;
+  if (error) return <h1>{error}</h1>;
 
   return (
- <Layout clients={clients}>
-    <h1 className="mb-1 text-3xl font-semibold">All work</h1>
-    <p className="mb-6 text-stone-600">
-      {totalJobs} jobs across {clients.length} clients · {today}
-    </p>
+    <Layout clients={clients}>
+      <h1 className="mb-1 text-3xl font-semibold">All work</h1>
+      <p className="mb-6 text-stone-600">
+        {totalJobs} jobs across {clients.length} clients · {today}
+      </p>
 
-    <SummaryCards
-      overdue={overdueJobs}
-      blocked={blockedJobs}
-      dueSoon={dueSoonJobs}
-      inProgress={inProgressJobs}
-    />
-  </Layout>
-  )
+      <SummaryCards
+        overdue={overdueJobs}
+        blocked={blockedJobs}
+        dueSoon={dueSoonJobs}
+        inProgress={inProgressJobs}
+      />
+
+      <NeedAttention items={attentionItems} people={people} today={today} />
+    </Layout>
+  );
 }
 
-export default DashBoard
+export default DashBoard;
