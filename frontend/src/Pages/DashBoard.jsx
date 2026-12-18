@@ -2,6 +2,8 @@ import { useEffect, useState } from "react";
 import Layout from "../components/Layout";
 import SummaryCards from "../components/SummaryCards";
 import NeedAttention from "../components/NeedAttention";
+import FilterBar from "../components/FilterBar";
+import WorkList from "../components/WorkList";
 
 function DashBoard() {
   const [workItems, setWorkItems] = useState([]);
@@ -10,6 +12,11 @@ function DashBoard() {
   const [today, setToday] = useState("");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+
+  const [search, setSearch] = useState("");
+  const [status, setStatus] = useState("all");
+  const [priority, setPriority] = useState("all");
+  const [client, setClient] = useState("all");
 
   useEffect(() => {
     const fetchData = async () => {
@@ -27,6 +34,17 @@ function DashBoard() {
         const peopleData = await peopleResponse.json();
 
         setWorkItems(workData.items);
+
+        // // for only testting purpose whend data is 5x
+        // const testItems = Array.from({ length: 5 }, (_, index) =>
+        //   workData.items.map((item) => ({
+        //     ...item,
+        //     id: `${item.id}-copy-${index + 1}`,
+        //   })),
+        // ).flat();
+
+        // setWorkItems(testItems);
+
         setToday(workData.today);
         setPeople(peopleData.people);
         setClients(peopleData.clients);
@@ -39,7 +57,6 @@ function DashBoard() {
     fetchData();
   }, []);
 
-  
   const overdueItems = workItems.filter(
     (item) => item.status !== "done" && item.due < today,
   );
@@ -66,7 +83,8 @@ function DashBoard() {
   ).length;
 
   const dueSoonJobs = workItems.filter((item) => {
-    const daysLeft = (new Date(item.due) - new Date(today)) / (1000 * 60 * 60 * 24);
+    const daysLeft =
+      (new Date(item.due) - new Date(today)) / (1000 * 60 * 60 * 24);
     return item.status !== "done" && daysLeft > 0 && daysLeft <= 7;
   }).length;
 
@@ -74,13 +92,35 @@ function DashBoard() {
     (item) => item.status === "in_progress",
   ).length;
 
+  // Keep only the jobs that match ALL the filters, oldest due date first
+  const filteredItems = workItems
+    .filter((item) => {
+      const text =
+        `${item.id} ${item.title} ${item.client} ${item.brand} ${item.owners.join(" ")}`.toLowerCase();
+
+      return (
+        text.includes(search.toLowerCase()) &&
+        (status === "all" || item.status === status) &&
+        (priority === "all" || item.priority === priority) &&
+        (client === "all" || item.client === client)
+      );
+    })
+    .sort((a, b) => a.due.localeCompare(b.due));
+
+  function resetFilters() {
+    setSearch("");
+    setStatus("all");
+    setPriority("all");
+    setClient("all");
+  }
+
   if (loading) return <h1>Loading dashboard data...</h1>;
   if (error) return <h1>{error}</h1>;
 
   return (
     <Layout clients={clients}>
-      <h1 className="mb-1 text-3xl font-semibold">All work</h1>
-      <p className="mb-6 text-stone-600">
+      <h1 className="page-title mb-1">All work</h1>
+      <p className="mb-6 text-muted">
         {totalJobs} jobs across {clients.length} clients · {today}
       </p>
 
@@ -92,6 +132,28 @@ function DashBoard() {
       />
 
       <NeedAttention items={attentionItems} people={people} today={today} />
+
+      <FilterBar
+        search={search}
+        setSearch={setSearch}
+        status={status}
+        setStatus={setStatus}
+        priority={priority}
+        setPriority={setPriority}
+        client={client}
+        setClient={setClient}
+        clients={clients}
+        shown={filteredItems.length}
+        total={totalJobs}
+        onReset={resetFilters}
+      />
+
+      <WorkList
+        items={filteredItems}
+        people={people}
+        today={today}
+        onReset={resetFilters}
+      />
     </Layout>
   );
 }
