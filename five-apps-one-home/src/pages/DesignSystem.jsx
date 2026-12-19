@@ -1,11 +1,28 @@
 import { useState } from "react";
 import { useTheme } from "../context/ThemeContext";
-import { Button, Input, StatusTag, Card, Tabs, EmptyState, Alert, TableRow } from "../components/ui";
+import {
+  Button,
+  Input,
+  StatusTag,
+  Card,
+  Tabs,
+  EmptyState,
+  Alert,
+  TableRow,
+} from "../components/ui";
+import { Link } from "react-router-dom";
 
 const colors = [
-  ["page", "--page"], ["surface", "--surface"], ["surface-2", "--surface-2"],
-  ["ink", "--ink"], ["muted", "--muted"], ["line", "--line"],
-  ["brand", "--brand"], ["danger", "--danger"], ["warn", "--warn"], ["done", "--done-bg"],
+  ["page", "--page"],
+  ["surface", "--surface"],
+  ["surface-2", "--surface-2"],
+  ["ink", "--ink"],
+  ["muted", "--muted"],
+  ["line", "--line"],
+  ["brand", "--brand"],
+  ["danger", "--danger"],
+  ["warn", "--warn"],
+  ["done", "--done-bg"],
 ];
 
 const typeScale = [
@@ -16,7 +33,14 @@ const typeScale = [
   ["text-xs", "Caption · 12px"],
 ];
 
-const spacing = [[4, "1"], [8, "2"], [12, "3"], [16, "4"], [24, "6"], [32, "8"]];
+const spacing = [
+  [4, "1"],
+  [8, "2"],
+  [12, "3"],
+  [16, "4"],
+  [24, "6"],
+  [32, "8"],
+];
 
 function Section({ title, children }) {
   return (
@@ -32,19 +56,21 @@ function DesignSystem() {
   const [tab, setTab] = useState("Projects");
 
   return (
-    <div className="min-h-screen bg-page p-4 text-ink sm:p-8">
+    <div>
       <div className="mx-auto max-w-4xl">
-        <div className="flex items-center justify-between">
-          <h1 className="page-title">Design system</h1>
-          <Button onClick={toggle}>{dark ? "Light theme" : "Dark theme"}</Button>
-        </div>
-        <p className="mt-1 text-muted">Every screen in this app uses only what is on this page.</p>
+        <h1 className="page-title">Design system</h1>
+        <p className="mt-1 text-muted">
+          Every screen in this app uses only what is on this page.
+        </p>
 
         <Section title="Colors">
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-5">
             {colors.map(([name, variable]) => (
               <div key={name}>
-                <div className="h-12 rounded-lg border" style={{ background: `var(${variable})` }} />
+                <div
+                  className="h-12 rounded-lg border"
+                  style={{ background: `var(${variable})` }}
+                />
                 <p className="mt-1 text-sm font-semibold">{name}</p>
                 <p className="text-xs text-muted">{variable}</p>
               </div>
@@ -55,7 +81,9 @@ function DesignSystem() {
         <Section title="Type scale">
           <div className="card divide-y p-4">
             {typeScale.map(([cls, label]) => (
-              <p key={label} className={`py-2 ${cls}`}>{label}</p>
+              <p key={label} className={`py-2 ${cls}`}>
+                {label}
+              </p>
             ))}
           </div>
         </Section>
@@ -65,7 +93,9 @@ function DesignSystem() {
             {spacing.map(([px, step]) => (
               <div key={px} className="flex items-center gap-3 text-sm">
                 <div className="h-4 rounded bg-brand" style={{ width: px }} />
-                <span>{px}px · step {step}</span>
+                <span>
+                  {px}px · step {step}
+                </span>
               </div>
             ))}
           </div>
@@ -95,24 +125,44 @@ function DesignSystem() {
             </Card>
 
             <Card title="Tabs">
-              <Tabs tabs={["Projects", "Finance", "Hiring"]} active={tab} onChange={setTab} />
+              <Tabs
+                tabs={["Projects", "Finance", "Hiring"]}
+                active={tab}
+                onChange={setTab}
+              />
               <p className="mt-3 text-sm text-muted">Selected: {tab}</p>
             </Card>
 
             <div>
               <h3 className="mb-2 font-semibold">Table row</h3>
               <div className="card">
-                <TableRow title="Chai launch film" sub="Sunrise Foods" tag={<StatusTag tone="client">Waiting on client</StatusTag>} due="16 Dec" />
-                <TableRow title="EV teaser colour grade" sub="Kestrel Motors" tag={<StatusTag tone="us">Waiting on us</StatusTag>} due="21 Dec" />
+                <TableRow
+                  title="Chai launch film"
+                  sub="Sunrise Foods"
+                  tag={<StatusTag tone="client">Waiting on client</StatusTag>}
+                  due="16 Dec"
+                />
+                <TableRow
+                  title="EV teaser colour grade"
+                  sub="Kestrel Motors"
+                  tag={<StatusTag tone="us">Waiting on us</StatusTag>}
+                  due="21 Dec"
+                />
               </div>
             </div>
 
             <div>
               <h3 className="mb-2 font-semibold">Alert</h3>
               <div className="flex flex-col gap-2">
-                <Alert tone="danger" title="Invoice overdue">Invoice 2041 is 8 days past due.</Alert>
-                <Alert tone="warn" title="Waiting on client">The end card needs approval.</Alert>
-                <Alert tone="info" title="Heads up">Your call with Sunrise Foods is in 10 minutes.</Alert>
+                <Alert tone="danger" title="Invoice overdue">
+                  Invoice 2041 is 8 days past due.
+                </Alert>
+                <Alert tone="warn" title="Waiting on client">
+                  The end card needs approval.
+                </Alert>
+                <Alert tone="info" title="Heads up">
+                  Your call with Sunrise Foods is in 10 minutes.
+                </Alert>
               </div>
             </div>
 
