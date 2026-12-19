@@ -2,8 +2,7 @@
 
 Redesigned **All work** screen for the Wyrd Media Labs work tracker (50 jobs across 5 clients). Built with React, Vite, and Tailwind CSS v4.
 
-- **Repo:** [your repo URL]
-- **Live:** [your deployed URL]
+- **Live:** https://frontend-work-dashboard-assignment.vercel.app
 
 ## The three questions this screen answers
 
