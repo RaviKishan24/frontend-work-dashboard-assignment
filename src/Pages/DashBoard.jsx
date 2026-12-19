@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, useMemo } from "react";
 import Layout from "../components/Layout";
 import SummaryCards from "../components/SummaryCards";
 import NeedAttention from "../components/NeedAttention";
@@ -6,12 +6,16 @@ import FilterBar from "../components/FilterBar";
 import WorkList from "../components/WorkList";
 
 function DashBoard() {
-  const [workItems, setWorkItems] = useState([]);
+  const [rawItems, setRawItems] = useState([]);
   const [people, setPeople] = useState([]);
   const [clients, setClients] = useState([]);
   const [today, setToday] = useState("");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+
+  const [mode, setMode] = useState(
+    () => new URLSearchParams(window.location.search).get("mode") ?? "normal",
+  );
 
   const [search, setSearch] = useState("");
   const [status, setStatus] = useState("all");
@@ -33,29 +37,44 @@ function DashBoard() {
         const workData = await workResponse.json();
         const peopleData = await peopleResponse.json();
 
-        setWorkItems(workData.items);
-
-        // // for only testting purpose whend data is 5x
-        // const testItems = Array.from({ length: 5 }, (_, index) =>
-        //   workData.items.map((item) => ({
-        //     ...item,
-        //     id: `${item.id}-copy-${index + 1}`,
-        //   })),
-        // ).flat();
-
-        // setWorkItems(testItems);
-
+        setRawItems(workData.items);
         setToday(workData.today);
         setPeople(peopleData.people);
         setClients(peopleData.clients);
-      } catch (error) {
-        setError(error.message);
+      } catch (err) {
+        setError(err.message);
       } finally {
         setLoading(false);
       }
     };
     fetchData();
   }, []);
+
+  const workItems = useMemo(() => {
+    if (mode === "empty") return [];
+    if (mode === "overloaded") {
+      return Array.from({ length: 5 }, (_, i) =>
+        rawItems.map((item) => ({ ...item, id: `${item.id}-copy-${i + 1}` })),
+      ).flat();
+    }
+    return rawItems;
+  }, [rawItems, mode]);
+
+  function resetFilters() {
+    setSearch("");
+    setStatus("all");
+    setPriority("all");
+    setClient("all");
+  }
+
+  function changeMode(next) {
+    setMode(next);
+    const url = new URL(window.location.href);
+    if (next === "normal") url.searchParams.delete("mode");
+    else url.searchParams.set("mode", next);
+    window.history.replaceState(null, "", url);
+    resetFilters();
+  }
 
   const overdueItems = workItems.filter(
     (item) => item.status !== "done" && item.due < today,
@@ -96,7 +115,7 @@ function DashBoard() {
   const filteredItems = workItems
     .filter((item) => {
       const text =
-        `${item.id} ${item.title} ${item.client} ${item.brand} ${item.owners.join(" ")}`.toLowerCase();
+        `${item.id} ${item.title} ${item.client} ${item.brand} ${item.type} ${item.owners.join(" ")}`.toLowerCase();
 
       return (
         text.includes(search.toLowerCase()) &&
@@ -107,18 +126,56 @@ function DashBoard() {
     })
     .sort((a, b) => a.due.localeCompare(b.due));
 
-  function resetFilters() {
-    setSearch("");
-    setStatus("all");
-    setPriority("all");
-    setClient("all");
+  if (loading) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-page text-ink">
+        <p>Loading dashboard data…</p>
+      </div>
+    );
   }
 
-  if (loading) return <h1>Loading dashboard data...</h1>;
-  if (error) return <h1>{error}</h1>;
+  if (error) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-page p-6 text-center text-ink">
+        <div>
+          <p className="mb-1 font-semibold">Couldn't load the work tracker.</p>
+          <p className="text-sm text-muted">{error}</p>
+        </div>
+      </div>
+    );
+  }
+
+  const modes = [
+    { key: "normal", label: "Normal (50)" },
+    { key: "empty", label: "Empty (0)" },
+    { key: "overloaded", label: "5× Overloaded (250, test)" },
+  ];
 
   return (
     <Layout clients={clients}>
+      <div className="mb-4 flex flex-wrap items-center gap-2 text-sm">
+        <span className="text-muted">Demo view:</span>
+        {modes.map(({ key, label }) => (
+          <button
+            key={key}
+            type="button"
+            onClick={() => changeMode(key)}
+            aria-pressed={mode === key}
+            className={`btn px-3 py-1 text-xs ${
+              mode === key ? "border-brand text-brand" : ""
+            }`}
+          >
+            {label}
+          </button>
+        ))}
+      </div>
+
+      {mode === "overloaded" && (
+        <p className="mb-4 rounded-lg border border-danger-line bg-danger-soft p-3 text-sm">
+          Test state: 250 cloned jobs. For load testing only.
+        </p>
+      )}
+
       <h1 className="page-title mb-1">All work</h1>
       <p className="mb-6 text-muted">
         {totalJobs} jobs across {clients.length} clients · {today}
@@ -131,7 +188,9 @@ function DashBoard() {
         inProgress={inProgressJobs}
       />
 
-      <NeedAttention items={attentionItems} people={people} today={today} />
+      {workItems.length > 0 && (
+        <NeedAttention items={attentionItems} people={people} today={today} />
+      )}
 
       <FilterBar
         search={search}
