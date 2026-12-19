@@ -70,7 +70,9 @@ function WorkList({ items, people, today, onReset }) {
                 <td className="p-3 text-xs text-muted">{item.id}</td>
                 <td className="p-3">
                   <p className="font-semibold">{item.title}</p>
-                  <p className="text-muted">{item.client} · {item.brand}</p>
+                  <p className="text-muted">
+                    {item.client} · {item.brand} · {item.type}
+                  </p>
                 </td>
                 <td className="p-3">
                   <span className={`chip status-${item.status}`}>
@@ -78,7 +80,9 @@ function WorkList({ items, people, today, onReset }) {
                   </span>
                 </td>
                 <td className="p-3 capitalize">{item.priority}</td>
-                <td className="p-3"><Owners owners={item.owners} /></td>
+                <td className="p-3">
+                  <Owners owners={item.owners} />
+                </td>
                 <td className="p-3">{dueText(item)}</td>
               </tr>
             ))}
@@ -94,7 +98,9 @@ function WorkList({ items, people, today, onReset }) {
               {dueText(item)}
             </div>
             <h3 className="mt-1 font-semibold">{item.title}</h3>
-            <p className="text-sm text-muted">{item.client} · {item.brand}</p>
+            <p className="text-sm text-muted">
+              {item.client} · {item.brand} · {item.type}
+            </p>
             <div className="mt-3 flex items-center justify-between">
               <div className="flex items-center gap-2">
                 <span className={`chip status-${item.status}`}>
