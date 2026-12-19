@@ -3,12 +3,12 @@ import { Link, useParams } from "react-router-dom";
 import { clients, projects, invoices, hiring, deals, messages } from "../data/data";
 import { useRole } from "../context/RoleContext";
 import { daysFromToday, dueLabel, money } from "../utils";
-import { StatusTag, TableRow, EmptyState } from "../components/ui";
+import { StatusTag, TableRow, EmptyState, Tabs } from "../components/ui";
 
 const areaLabels = { projects: "Projects", finance: "Finance", hiring: "Hiring", sales: "Sales" };
 const tabAreas = { Projects: "projects", Finance: "finance", Hiring: "hiring", Sales: "sales" };
 
-// Turn items from the four areas into one common shape, for one client
+
 function buildRows(clientId) {
   return [
     ...projects.filter((p) => p.clientId === clientId).map((p) => ({
@@ -37,7 +37,6 @@ function when(sentAt) {
   return `${day}, ${time}`;
 }
 
-// showArea = true in the two columns, false inside the tabs
 function Row({ item, showArea }) {
   const late = !item.closed && daysFromToday(item.due) < 0;
 
@@ -104,7 +103,7 @@ function ClientCall() {
   const lastClientMsg = thread.find((m) => m.from === "client");
   const needsReply = thread[0]?.from === "client";
 
-  // tabs the role can see, plus Messages
+
   const tabs = [...Object.keys(tabAreas).filter((t) => role.areas.includes(tabAreas[t])), "Messages"];
   const activeTab = tabs.includes(tab) ? tab : tabs[0];
   const tabRows = rows.filter((r) => r.area === tabAreas[activeTab]);
@@ -119,7 +118,7 @@ function ClientCall() {
       </div>
       <p className="mb-4 text-muted">Contact: {client.contact}</p>
 
-      {/* 1. Last thing the client said: always at the top */}
+   
       <section aria-label="Last client message" className="card p-4">
         <div className="mb-2 flex flex-wrap items-center gap-2">
           <h2 className="font-semibold">Last thing {client.contact} said</h2>
@@ -135,13 +134,12 @@ function ClientCall() {
         </p>
       </section>
 
-      {/* 2. What is waiting on whom */}
+
       <div className="mt-8 grid gap-6 md:grid-cols-2">
         <Column title="Waiting on us" items={onUs} />
         <Column title="Waiting on client" items={onClient} />
       </div>
 
-      {/* 3. Full detail by area */}
       <section className="mt-10">
         <h2 className="section-title">Everything for {client.name}</h2>
         <Tabs tabs={tabs} active={activeTab} onChange={setTab} />

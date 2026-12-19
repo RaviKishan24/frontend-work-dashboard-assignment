@@ -11,12 +11,11 @@ function App() {
     <Routes>
       <Route element={<Layout />}>
         <Route path="/" element={<Home />} />
-        <Route path="/clients" element={<Clients />} />  
-        <Route path="/design-system" element={<DesignSystem />} />
+        <Route path="/clients" element={<Clients />} />
         <Route path="/clients/:id/call" element={<ClientCall />} />
+        <Route path="/design-system" element={<DesignSystem />} />
         <Route path="/:area" element={<AreaPage />} />
       </Route>
-    
     </Routes>
   );
 }

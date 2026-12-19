@@ -1,5 +1,4 @@
 import { useState } from "react";
-import { useTheme } from "../context/ThemeContext";
 import {
   Button,
   Input,
@@ -10,7 +9,6 @@ import {
   Alert,
   TableRow,
 } from "../components/ui";
-import { Link } from "react-router-dom";
 
 const colors = [
   ["page", "--page"],
@@ -52,7 +50,6 @@ function Section({ title, children }) {
 }
 
 function DesignSystem() {
-  const { dark, toggle } = useTheme();
   const [tab, setTab] = useState("Projects");
 
   return (

@@ -5,36 +5,41 @@
 /* ===== 1. THEME COLORS: change your theme only here ===== */
 :root {
   color-scheme: light;
-  --page: #f4efe6;        /* page background */
-  --surface: #fffcf7;     /* cards, inputs */
-  --surface-2: #ede6d8;   /* table header */
-  --line: #e2d9c8;        /* borders */
-  --ink: #1e2230;         /* main text */
-  --muted: #5f6275;       /* grey text */
-  --brand: #2f3e9e;       /* avatars, links */
+  --page: #f4efe6; /* page background */
+  --surface: #fffcf7; /* cards, inputs */
+  --surface-2: #ede6d8; /* table header */
+  --line: #e2d9c8; /* borders */
+  --ink: #1e2230; /* main text */
+  --muted: #5f6275; /* grey text */
+  --brand: #2f3e9e; /* avatars, links */
   --brand-ink: #ffffff;
 
-  --side: #1e2230;        /* sidebar */
+  --side: #1e2230; /* sidebar */
   --side-ink: #ede8dc;
   --side-muted: #a9adbd;
   --side-hover: #2c3245;
   --side-active: #f4efe6;
   --side-active-ink: #1e2230;
 
-  --danger: #b3261e;      /* overdue */
+  --danger: #b3261e; /* overdue */
   --danger-ink: #ffffff;
   --danger-text: #b3261e;
   --danger-soft: #fff4f0; /* attention card background */
   --danger-line: #efc6bb;
 
-  --warn: #f6d68b;        /* due today */
+  --warn: #f6d68b; /* due today */
   --warn-ink: #3d2800;
 
-  --todo-bg: #e9e6df;     --todo-ink: #44495c;
-  --progress-bg: #dcebf5; --progress-ink: #1f5f8b;
-  --review-bg: #d8efe9;   --review-ink: #0f6b5c;
-  --blocked-bg: #ebddf5;  --blocked-ink: #5b2a86;
-  --done-bg: #ddefd8;     --done-ink: #2f6b2f;
+  --todo-bg: #e9e6df;
+  --todo-ink: #44495c;
+  --progress-bg: #dcebf5;
+  --progress-ink: #1f5f8b;
+  --review-bg: #d8efe9;
+  --review-ink: #0f6b5c;
+  --blocked-bg: #ebddf5;
+  --blocked-ink: #5b2a86;
+  --done-bg: #ddefd8;
+  --done-ink: #2f6b2f;
 }
 
 .dark {
@@ -58,11 +63,16 @@
   --danger-soft: #2a1618;
   --danger-line: #5a2a2a;
 
-  --todo-bg: #2e3550;     --todo-ink: #e6e8f2;
-  --progress-bg: #1b3a5c; --progress-ink: #cfe6ff;
-  --review-bg: #14463f;   --review-ink: #c9f2e8;
-  --blocked-bg: #3f2a66;  --blocked-ink: #e6d9ff;
-  --done-bg: #1f4a2b;     --done-ink: #d3f5d9;
+  --todo-bg: #2e3550;
+  --todo-ink: #e6e8f2;
+  --progress-bg: #1b3a5c;
+  --progress-ink: #cfe6ff;
+  --review-bg: #14463f;
+  --review-ink: #c9f2e8;
+  --blocked-bg: #3f2a66;
+  --blocked-ink: #e6d9ff;
+  --done-bg: #1f4a2b;
+  --done-ink: #d3f5d9;
 }
 
 /* ===== 2. COLOR NAMES for Tailwind: gives bg-surface, text-muted, etc. ===== */
@@ -90,48 +100,138 @@
 
 /* ===== 3. BASE ===== */
 @layer base {
-  *, ::after, ::before { border-color: var(--line); }
-  :focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+  *,
+  ::after,
+  ::before {
+    border-color: var(--line);
+  }
+  :focus-visible {
+    outline: 2px solid var(--brand);
+    outline-offset: 2px;
+  }
 }
 
 /* ===== 4. REUSABLE CLASSES ===== */
 @layer components {
-  .page-title { @apply text-3xl font-semibold; }
-  .section-title { @apply mb-3 text-2xl font-semibold; }
+  .page-title {
+    @apply text-3xl font-semibold;
+  }
+  .section-title {
+    @apply mb-3 text-2xl font-semibold;
+  }
 
-  .card { @apply rounded-xl border bg-surface text-ink; }
-  .card-alert { @apply rounded-xl border border-danger-line bg-danger-soft text-ink; }
+  .card {
+    @apply rounded-xl border bg-surface text-ink;
+  }
+  .card-alert {
+    @apply rounded-xl border border-danger-line bg-danger-soft text-ink;
+  }
 
-  .field { @apply mt-1 w-full rounded-lg border bg-surface p-2 font-normal text-ink; }
-  .btn { @apply cursor-pointer rounded-lg border px-4 py-2 font-semibold; }
-  .link-btn { @apply cursor-pointer font-semibold text-brand underline; }
+  .field {
+    @apply mt-1 w-full rounded-lg border bg-surface p-2 font-normal text-ink;
+  }
+  .btn {
+    @apply cursor-pointer rounded-lg border px-4 py-2 font-semibold;
+  }
+  .link-btn {
+    @apply cursor-pointer font-semibold text-brand underline;
+  }
 
-  .avatar { @apply flex h-7 w-7 items-center justify-center rounded-full bg-brand text-xs font-bold text-brand-ink; }
+  .avatar {
+    @apply flex h-7 w-7 items-center justify-center rounded-full bg-brand text-xs font-bold text-brand-ink;
+  }
 
-  .chip { @apply rounded-full px-2 py-1 text-xs font-semibold; }
-  .status-todo { background: var(--todo-bg); color: var(--todo-ink); }
-  .status-in_progress { background: var(--progress-bg); color: var(--progress-ink); }
-  .status-client_review { background: var(--review-bg); color: var(--review-ink); }
-  .status-blocked { background: var(--blocked-bg); color: var(--blocked-ink); }
-  .status-done { background: var(--done-bg); color: var(--done-ink); }
+  .chip {
+    @apply rounded-full px-2 py-1 text-xs font-semibold;
+  }
+  .status-todo {
+    background: var(--todo-bg);
+    color: var(--todo-ink);
+  }
+  .status-in_progress {
+    background: var(--progress-bg);
+    color: var(--progress-ink);
+  }
+  .status-client_review {
+    background: var(--review-bg);
+    color: var(--review-ink);
+  }
+  .status-blocked {
+    background: var(--blocked-bg);
+    color: var(--blocked-ink);
+  }
+  .status-done {
+    background: var(--done-bg);
+    color: var(--done-ink);
+  }
 
-  .badge { @apply rounded px-2 py-1 text-xs font-bold; }
-  .due-late { background: var(--danger); color: var(--danger-ink); }
-  .due-today { background: var(--warn); color: var(--warn-ink); }
-  .due-later { background: var(--todo-bg); color: var(--todo-ink); }
+  .badge {
+    @apply rounded px-2 py-1 text-xs font-bold;
+  }
+  .due-late {
+    background: var(--danger);
+    color: var(--danger-ink);
+  }
+  .due-today {
+    background: var(--warn);
+    color: var(--warn-ink);
+  }
+  .due-later {
+    background: var(--todo-bg);
+    color: var(--todo-ink);
+  }
 
-  .nav-link { @apply rounded-lg px-3 py-2 hover:bg-side-hover; }
-  .tag { @apply inline-flex rounded-full px-2.5 py-1 text-xs font-semibold; }
-  .tag-client { background: var(--warn); color: var(--warn-ink); }
-  .tag-us { background: var(--progress-bg); color: var(--progress-ink); }
-  .tag-late { background: var(--danger); color: var(--danger-ink); }
-  .tag-done { background: var(--done-bg); color: var(--done-ink); }
-  .tag-neutral { background: var(--todo-bg); color: var(--todo-ink); }
+  .nav-link {
+    @apply rounded-lg px-3 py-2 hover:bg-side-hover;
+  }
+  .nav-link-active {
+    @apply rounded-lg bg-side-active px-3 py-2 font-semibold text-side-active-ink;
+  }
+  .btn-primary {
+    @apply border-brand bg-brand text-brand-ink;
+  }
+  .tag {
+    @apply inline-flex rounded-full px-2.5 py-1 text-xs font-semibold;
+  }
+  .tag-client {
+    background: var(--warn);
+    color: var(--warn-ink);
+  }
+  .tag-us {
+    background: var(--progress-bg);
+    color: var(--progress-ink);
+  }
+  .tag-late {
+    background: var(--danger);
+    color: var(--danger-ink);
+  }
+  .tag-done {
+    background: var(--done-bg);
+    color: var(--done-ink);
+  }
+  .tag-neutral {
+    background: var(--todo-bg);
+    color: var(--todo-ink);
+  }
 
-  .alert { @apply rounded-xl border p-4; }
-  .alert-info { background: var(--progress-bg); color: var(--progress-ink); }
-  .alert-warn { background: var(--warn); color: var(--warn-ink); }
-  .alert-danger { background: var(--danger-soft); border-color: var(--danger-line); }
+  .alert {
+    @apply rounded-xl border p-4;
+  }
+  .alert-info {
+    background: var(--progress-bg);
+    color: var(--progress-ink);
+  }
+  .alert-warn {
+    background: var(--warn);
+    color: var(--warn-ink);
+  }
+  .alert-danger {
+    background: var(--danger-soft);
+    border-color: var(--danger-line);
+  }
 
-    .alert-danger { background: var(--danger-soft); border-color: var(--danger-line); }
+  .alert-danger {
+    background: var(--danger-soft);
+    border-color: var(--danger-line);
+  }
 }
