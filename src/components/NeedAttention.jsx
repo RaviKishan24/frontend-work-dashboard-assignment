@@ -10,11 +10,14 @@ const statusLabels = {
 
 function NeedAttention({ items, people, today }) {
   const [showAll, setShowAll] = useState(false);
-  const visibleItems = showAll ? items : items.slice(0, 6);
+
+  // Sort within the list so the top items are the most urgent by due date
+  const sorted = [...items].sort((a, b) => a.due.localeCompare(b.due));
+  const visibleItems = showAll ? sorted : sorted.slice(0, 6);
 
   return (
     <section className="mt-8">
-      <h2 className="section-title">Needs attention ({items.length})</h2>
+      <h2 className="section-title">Needs attention ({sorted.length})</h2>
       <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
         {visibleItems.map((item) => {
           const days = Math.round(
@@ -40,7 +43,7 @@ function NeedAttention({ items, people, today }) {
               </div>
               <h3 className="mt-2 font-semibold">{item.title}</h3>
               <p className="text-sm text-muted">
-                {item.client} · {item.brand}
+                {item.client} · {item.brand} · {item.type}
               </p>
               <div className="mt-3 flex items-center justify-between">
                 <div className="flex items-center gap-2">
@@ -70,9 +73,9 @@ function NeedAttention({ items, people, today }) {
         })}
       </div>
 
-      {items.length > 6 && (
+      {sorted.length > 6 && (
         <button onClick={() => setShowAll(!showAll)} className="btn mt-4">
-          {showAll ? "Show fewer" : `Show all ${items.length}`}
+          {showAll ? "Show fewer" : `Show all ${sorted.length}`}
         </button>
       )}
     </section>
